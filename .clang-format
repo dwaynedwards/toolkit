@@ -1,0 +1,87 @@
+---
+BasedOnStyle: LLVM
+AlignConsecutiveMacros: Consecutive
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortEnumsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: None
+AllowShortLoopsOnASingleLine: false
+AlignOperands: Align
+AlignTrailingComments: false
+BreakAfterAttributes: Always
+BreakBeforeReturnType: TopLevel
+BreakAfterReturnType: All
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: false
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+  AfterUnion: true
+  AfterExternBlock: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: true
+  BeforeWhile: false
+  IndentBraces: false
+  SplitEmptyFunction: true
+  SplitEmptyRecord: true
+  SplitEmptyNamespace: true
+BreakBeforeBraces: Custom
+BreakTemplateDeclarations: Yes
+ColumnLimit: 120
+IncludeBlocks: Regroup
+IncludeIsMainRegex: '(_test|_tests|Test|Tests|_spec)?$'
+IncludeCategories:
+  # 1. Internal project headers (supports both "MyProject/..." and <MyProject/...>)
+  - Regex: '^["<]tk/.*\.(hpp|h)[">]$'
+    Priority: 1
+    SortPriority: 1
+    CaseSensitive: true
+
+  # 2. C++ Standard Library (e.g., <vector>, <cstdio>, <filesystem>)
+  - Regex: '^<[a-zA-Z0-9_]+>$'
+    Priority: 2
+    SortPriority: 2
+    CaseSensitive: true
+
+  # 3. C & OS/System SDK headers (e.g., <stdio.h>, <sys/socket.h>, <bits/stdc++.h>)
+  - Regex: '^<([a-zA-Z0-9_+.-]+|(sys|netinet|arpa|linux|asm|mach|bits)/[a-zA-Z0-9_/+.-]+)\.h>$'
+    Priority: 3
+    SortPriority: 3
+    CaseSensitive: true
+
+  # 4. Third-Party Libraries in angle brackets (e.g., <catch2/...>, <fmt/core.h>)
+  - Regex: '^<[^/]+/.*>$'
+    Priority: 4
+    SortPriority: 4
+    CaseSensitive: true
+
+  # 5. Catch-all (Quoted third-party libs, flat C headers, etc.)
+  - Regex: '.*'
+    Priority: 5
+    SortPriority: 5
+IndentCaseLabels: true
+IndentPPDirectives: BeforeHash
+InsertBraces: true
+InsertNewlineAtEOF: true
+MacroBlockBegin: ''
+MacroBlockEnd: ''
+MaxEmptyLinesToKeep: 2
+NamespaceIndentation: All
+PPIndentWidth: 2
+PointerAlignment: Left
+SeparateDefinitionBlocks: Always
+SpaceBeforeRangeBasedForLoopColon: false
+SpaceInEmptyParentheses: false
+SpacesInAngles: Never
+SpacesInConditionalStatement: false
+SpacesInCStyleCastParentheses: false
+SpacesInParentheses: false
+TabWidth: 2
