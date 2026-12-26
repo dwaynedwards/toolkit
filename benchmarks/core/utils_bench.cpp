@@ -27,7 +27,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -45,7 +45,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -65,7 +65,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -91,7 +91,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -118,7 +118,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -147,7 +147,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -173,7 +173,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -200,7 +200,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 
   void
@@ -232,7 +232,7 @@ namespace
       benchmark::ClobberMemory();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(total_bytes));
+    state.SetBytesProcessed(static_cast<tk::i64>(total_bytes));
   }
 } // namespace
 
