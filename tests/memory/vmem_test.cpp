@@ -7,6 +7,7 @@
 #include "tk/core/defines.hpp"
 #include "tk/core/utils.hpp"
 
+#include <array>
 #include <csignal>
 #include <cstring>
 
@@ -26,7 +27,7 @@ namespace
     {
       if (base != nullptr)
       {
-        tk::vmem_release(base, reserve_bytes);
+        tk::internal::vmem_release_(base, reserve_bytes);
       }
     }
   };
@@ -62,11 +63,22 @@ namespace
     const int code = WEXITSTATUS(status);
     REQUIRE((code == (128 + SIGSEGV) || code == (128 + SIGBUS)));
   }
+
+  struct ScopedUnpoison
+  {
+    void*     ptr;
+    tk::usize bytes;
+
+    ~ScopedUnpoison() noexcept
+    {
+      tk::internal::unpoison_memory_region_(ptr, bytes);
+    }
+  };
 } // namespace
 
-TK_TEST_CASE("memory::vmem", "vmem_pagesize returns valid power-of-two OS page size", "[memory][vmem]")
+TK_TEST_CASE("memory::vmem", "vmem_pagesize_ returns valid power-of-two OS page size", "[memory][vmem]")
 {
-  const tk::usize page_size = tk::vmem_pagesize();
+  const tk::usize page_size = tk::internal::vmem_pagesize_();
 
   REQUIRE(page_size >= tk::KB(4));
   REQUIRE(tk::is_power_of_two(page_size));
@@ -79,19 +91,19 @@ TK_TEST_CASE("memory::vmem", "vmem_pagesize returns valid power-of-two OS page s
 
 TK_TEST_CASE("memory::vmem", "vmem_total_bytes_ rounds up to page boundary plus guard page", "[memory][vmem]")
 {
-  const tk::usize page_size = tk::vmem_pagesize();
+  const tk::usize page_size = tk::internal::vmem_pagesize_();
 
-  REQUIRE(tk::vmem_total_bytes_(1) == page_size * 2);
-  REQUIRE(tk::vmem_total_bytes_(page_size - 1) == page_size * 2);
-  REQUIRE(tk::vmem_total_bytes_(page_size) == page_size * 2);
-  REQUIRE(tk::vmem_total_bytes_(page_size + 1) == page_size * 3);
+  REQUIRE(tk::internal::vmem_total_bytes_(1) == page_size * 2);
+  REQUIRE(tk::internal::vmem_total_bytes_(page_size - 1) == page_size * 2);
+  REQUIRE(tk::internal::vmem_total_bytes_(page_size) == page_size * 2);
+  REQUIRE(tk::internal::vmem_total_bytes_(page_size + 1) == page_size * 3);
 }
 
-TK_TEST_CASE("memory::vmem", "reserve, commit, write, decommit, and release lifecycle", "[memory][vmem]")
+TK_TEST_CASE("memory::vmem", "reserve, commit_size, write, decommit, and release lifecycle", "[memory][vmem]")
 {
-  const tk::usize     page_size     = tk::vmem_pagesize();
+  const tk::usize     page_size     = tk::internal::vmem_pagesize_();
   const tk::usize     reserve_bytes = page_size * 4;
-  ScopedVmReservation vm{tk::vmem_reserve(reserve_bytes), reserve_bytes};
+  ScopedVmReservation vm{tk::internal::vmem_reserve_(reserve_bytes), reserve_bytes};
 
   REQUIRE(vm.base != nullptr);
   REQUIRE(tk::is_ptr_aligned(vm.base, page_size));
@@ -100,7 +112,7 @@ TK_TEST_CASE("memory::vmem", "reserve, commit, write, decommit, and release life
 
   SECTION("committed pages are zero-initialized and writable")
   {
-    REQUIRE(tk::vmem_commit(bytes, page_size * 2));
+    REQUIRE(tk::internal::vmem_commit_(bytes, page_size * 2));
 
     REQUIRE(bytes[0] == tk::byte{0x00});
     REQUIRE(bytes[page_size] == tk::byte{0x00});
@@ -112,9 +124,9 @@ TK_TEST_CASE("memory::vmem", "reserve, commit, write, decommit, and release life
     REQUIRE(bytes[(page_size * 2) - 1] == tk::byte{0xAB});
   }
 
-  SECTION("partial commit leaves remaining pages inaccessible")
+  SECTION("partial commit_size leaves remaining pages inaccessible")
   {
-    REQUIRE(tk::vmem_commit(bytes, page_size));
+    REQUIRE(tk::internal::vmem_commit_(bytes, page_size));
     bytes[0] = tk::byte{0x42};
     REQUIRE(bytes[0] == tk::byte{0x42});
 
@@ -129,11 +141,11 @@ TK_TEST_CASE("memory::vmem", "reserve, commit, write, decommit, and release life
 
   SECTION("decommitted pages revoke read/write access and can be recommitted")
   {
-    REQUIRE(tk::vmem_commit(bytes, page_size));
+    REQUIRE(tk::internal::vmem_commit_(bytes, page_size));
     bytes[0] = tk::byte{0x7F};
     REQUIRE(bytes[0] == tk::byte{0x7F});
 
-    REQUIRE(tk::vmem_decommit(bytes, page_size));
+    REQUIRE(tk::internal::vmem_decommit_(bytes, page_size));
 
     expect_page_fault(
         [bytes]
@@ -144,14 +156,14 @@ TK_TEST_CASE("memory::vmem", "reserve, commit, write, decommit, and release life
         });
 
     // Re-committing restores access cleanly
-    REQUIRE(tk::vmem_commit(bytes, page_size));
+    REQUIRE(tk::internal::vmem_commit_(bytes, page_size));
     bytes[0] = tk::byte{0x55};
     REQUIRE(bytes[0] == tk::byte{0x55});
   }
 
   SECTION("trailing guard page triggers hardware page fault on overrun")
   {
-    REQUIRE(tk::vmem_commit(bytes, reserve_bytes));
+    REQUIRE(tk::internal::vmem_commit_(bytes, reserve_bytes));
     bytes[reserve_bytes - 1] = tk::byte{0xEE};
     REQUIRE(bytes[reserve_bytes - 1] == tk::byte{0xEE});
 
@@ -165,8 +177,36 @@ TK_TEST_CASE("memory::vmem", "reserve, commit, write, decommit, and release life
   }
 }
 
-TK_TEST_CASE("memory::vmem", "vmem_release handles nullptr safely", "[memory][vmem]")
+TK_TEST_CASE("memory::vmem", "vmem_release_ handles nullptr safely", "[memory][vmem]")
 {
-  tk::vmem_release(nullptr, tk::KB(64));
+  tk::internal::vmem_release_(nullptr, tk::KB(64));
   SUCCEED();
+}
+
+TK_TEST_CASE("memory::vmem", "ASan poisoning helpers toggle shadow state safely", "[memory][vmem]")
+{
+  alignas(16) std::array<tk::u8, 64> buffer{};
+  ScopedUnpoison                     cleanup{buffer.data(), buffer.size()};
+
+  REQUIRE_FALSE(tk::internal::is_poisoned_(buffer.data(), buffer.size()));
+
+  // Poison the middle 32 bytes
+  tk::u8*   mid_ptr   = buffer.data() + 16;
+  tk::usize mid_bytes = 32;
+
+  tk::internal::poison_memory_region_(mid_ptr, mid_bytes);
+
+  if constexpr (tk::has_asan)
+  {
+    REQUIRE(tk::internal::is_poisoned_(mid_ptr, mid_bytes));
+    REQUIRE_FALSE(tk::internal::is_poisoned_(buffer.data(), 16));
+    REQUIRE_FALSE(tk::internal::is_poisoned_(buffer.data() + 48, 16));
+  }
+  else
+  {
+    REQUIRE_FALSE(tk::internal::is_poisoned_(mid_ptr, mid_bytes));
+  }
+
+  tk::internal::unpoison_memory_region_(mid_ptr, mid_bytes);
+  REQUIRE_FALSE(tk::internal::is_poisoned_(buffer.data(), buffer.size()));
 }

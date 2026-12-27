@@ -20,8 +20,8 @@ namespace tk::internal
     char            raw[KB(1)];
     std::span<char> buffer{raw};
 
-    std::string_view prefix_msg = format_to_buffer(buffer, "Assertion failed: ({}) -> ", expr);
-    std::string_view msg        = vformat_to_buffer(buffer.subspan(prefix_msg.size()), fmt_str, args);
+    std::string_view prefix_msg = format_to_buffer_(buffer, "Assertion failed: ({}) -> ", expr);
+    std::string_view msg        = vformat_to_buffer_(buffer.subspan(prefix_msg.size()), fmt_str, args);
     std::string_view assert_msg{buffer.data(), prefix_msg.size() + msg.size()};
     log_(loc, LogLevel::Fatal, "Assert", "{}", assert_msg);
 

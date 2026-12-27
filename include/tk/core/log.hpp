@@ -37,7 +37,7 @@ namespace tk
   {
     [[nodiscard]]
     inline constexpr std::string_view
-    to_str(LogLevel level) noexcept
+    to_str_(LogLevel level) noexcept
     {
       switch (level)
       {

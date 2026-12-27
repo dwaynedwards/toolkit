@@ -21,7 +21,7 @@ namespace
 
     for (auto _: state)
     {
-      const auto sv = tk::internal::format_to_buffer(buf, "Static diagnostic message");
+      const auto sv = tk::internal::format_to_buffer_(buf, "Static diagnostic message");
       total_bytes += sv.size();
       benchmark::DoNotOptimize(sv.data());
       benchmark::ClobberMemory();
@@ -85,7 +85,7 @@ namespace
       benchmark::DoNotOptimize(dt);
       benchmark::DoNotOptimize(ptr);
 
-      const auto sv = tk::internal::format_to_buffer(buf, "frame={} dt={:.4f} ptr={:#x}", frame, dt, ptr);
+      const auto sv = tk::internal::format_to_buffer_(buf, "frame={} dt={:.4f} ptr={:#x}", frame, dt, ptr);
       total_bytes += sv.size();
       benchmark::DoNotOptimize(sv.data());
       benchmark::ClobberMemory();
@@ -167,7 +167,7 @@ namespace
       benchmark::DoNotOptimize(dt);
       benchmark::DoNotOptimize(ptr);
 
-      const auto sv = tk::internal::format_to_buffer(buf, "frame={} dt={:.4f} ptr={:#x}", frame, dt, ptr);
+      const auto sv = tk::internal::format_to_buffer_(buf, "frame={} dt={:.4f} ptr={:#x}", frame, dt, ptr);
       total_bytes += sv.size();
       benchmark::DoNotOptimize(sv.data());
       benchmark::ClobberMemory();

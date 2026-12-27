@@ -101,7 +101,7 @@ namespace tk
   namespace internal
   {
     inline std::string_view
-    vformat_to_buffer(std::span<char> buffer, std::string_view fmt_str, std::format_args args) noexcept
+    vformat_to_buffer_(std::span<char> buffer, std::string_view fmt_str, std::format_args args) noexcept
     {
       if (buffer.empty() || fmt_str.empty())
       {
@@ -151,7 +151,7 @@ namespace tk
     template <typename... Args>
     [[nodiscard]]
     inline std::string_view
-    format_to_buffer(std::span<char> buffer, std::format_string<Args...> fmt_str, Args&&... args) noexcept
+    format_to_buffer_(std::span<char> buffer, std::format_string<Args...> fmt_str, Args&&... args) noexcept
     {
       const std::string_view sv = fmt_str.get();
       if (buffer.empty() || sv.empty())
@@ -169,12 +169,12 @@ namespace tk
         }
       }
 
-      return vformat_to_buffer(buffer, sv, std::make_format_args(args...));
+      return vformat_to_buffer_(buffer, sv, std::make_format_args(args...));
     }
 
     [[nodiscard]]
     inline constexpr std::string_view
-    to_filename(std::source_location loc) noexcept
+    to_filename_(std::source_location loc) noexcept
     {
       const std::string_view sv  = {loc.file_name()};
       const usize            pos = sv.find_last_of("/\\");

@@ -10,10 +10,10 @@
 #include <mach/vm_statistics.h>
 #include <sys/mman.h>
 
-namespace tk
+namespace tk::internal
 {
   void*
-  vmem_reserve(usize bytes) noexcept
+  vmem_reserve_(usize bytes) noexcept
   {
     const usize total_bytes = vmem_total_bytes_(bytes);
     // VM_MAKE_TAG(240) tags allocations in macOS `vmmap` / Instruments
@@ -27,7 +27,7 @@ namespace tk
   }
 
   bool
-  vmem_decommit(void* addr, usize bytes) noexcept
+  vmem_decommit_(void* addr, usize bytes) noexcept
   {
     vmem_alignment_check_(addr, bytes);
     return madvise(addr, bytes, MADV_FREE) == 0 && mprotect(addr, bytes, PROT_NONE) == 0;

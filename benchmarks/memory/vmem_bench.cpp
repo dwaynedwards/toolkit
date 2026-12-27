@@ -16,9 +16,9 @@ namespace
 
     for (auto _: state)
     {
-      void* ptr = tk::vmem_reserve(reserve_bytes);
+      void* ptr = tk::internal::vmem_reserve_(reserve_bytes);
       benchmark::DoNotOptimize(ptr);
-      tk::vmem_release(ptr, reserve_bytes);
+      tk::internal::vmem_release_(ptr, reserve_bytes);
     }
   }
 
@@ -27,18 +27,18 @@ namespace
   {
     const auto      commit_bytes  = static_cast<tk::usize>(state.range(0));
     const tk::usize reserve_bytes = tk::MB(64);
-    void*           base          = tk::vmem_reserve(reserve_bytes);
+    void*           base          = tk::internal::vmem_reserve_(reserve_bytes);
 
     for (auto _: state)
     {
-      bool committed = tk::vmem_commit(base, commit_bytes);
+      bool committed = tk::internal::vmem_commit_(base, commit_bytes);
       benchmark::DoNotOptimize(committed);
 
-      bool decommitted = tk::vmem_decommit(base, commit_bytes);
+      bool decommitted = tk::internal::vmem_decommit_(base, commit_bytes);
       benchmark::DoNotOptimize(decommitted);
     }
 
-    tk::vmem_release(base, reserve_bytes);
+    tk::internal::vmem_release_(base, reserve_bytes);
     state.SetBytesProcessed(state.iterations() * static_cast<tk::i64>(commit_bytes));
   }
 
@@ -46,11 +46,11 @@ namespace
   BM_Vmem_CommitAndFirstTouch(benchmark::State& state)
   {
     const auto      commit_bytes  = static_cast<tk::usize>(state.range(0));
-    const tk::usize page_size     = tk::vmem_pagesize();
+    const tk::usize page_size     = tk::internal::vmem_pagesize_();
     const tk::usize reserve_bytes = tk::MB(256);
     const tk::usize batch_count   = reserve_bytes / commit_bytes;
 
-    void* base  = tk::vmem_reserve(reserve_bytes);
+    void* base  = tk::internal::vmem_reserve_(reserve_bytes);
     auto* bytes = static_cast<volatile tk::byte*>(base);
 
     while (state.KeepRunningBatch(static_cast<tk::i64>(batch_count)))
@@ -58,7 +58,7 @@ namespace
       for (tk::usize i = 0; i < batch_count; ++i)
       {
         const tk::usize chunk_offset = i * commit_bytes;
-        bool            committed    = tk::vmem_commit(static_cast<tk::byte*>(base) + chunk_offset, commit_bytes);
+        bool committed = tk::internal::vmem_commit_(static_cast<tk::byte*>(base) + chunk_offset, commit_bytes);
         benchmark::DoNotOptimize(committed);
 
         for (tk::usize offset = 0; offset < commit_bytes; offset += page_size)
@@ -69,13 +69,13 @@ namespace
       benchmark::ClobberMemory();
 
       state.PauseTiming();
-      tk::vmem_release(base, reserve_bytes);
-      base  = tk::vmem_reserve(reserve_bytes);
+      tk::internal::vmem_release_(base, reserve_bytes);
+      base  = tk::internal::vmem_reserve_(reserve_bytes);
       bytes = static_cast<volatile tk::byte*>(base);
       state.ResumeTiming();
     }
 
-    tk::vmem_release(base, reserve_bytes);
+    tk::internal::vmem_release_(base, reserve_bytes);
     state.SetBytesProcessed(state.iterations() * static_cast<tk::i64>(commit_bytes));
   }
 } // namespace

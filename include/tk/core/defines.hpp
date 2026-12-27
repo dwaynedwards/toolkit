@@ -127,31 +127,4 @@ namespace tk
 
   inline constexpr bool has_asan  = (TK_HAS_ASAN != 0);
   inline constexpr bool has_ubsan = (TK_HAS_UBSAN != 0);
-
-  TK_FORCE_INLINE void
-  asan_poison_memory_region([[maybe_unused]] const volatile void* addr, [[maybe_unused]] usize bytes) noexcept
-  {
-#if TK_HAS_ASAN
-    __asan_poison_memory_region(addr, bytes);
-#endif
-  }
-
-  TK_FORCE_INLINE void
-  asan_unpoison_memory_region([[maybe_unused]] const volatile void* addr, [[maybe_unused]] usize bytes) noexcept
-  {
-#if TK_HAS_ASAN
-    __asan_unpoison_memory_region(addr, bytes);
-#endif
-  }
-
-  [[nodiscard]]
-  TK_FORCE_INLINE bool
-  asan_is_poisoned([[maybe_unused]] const volatile void* addr, [[maybe_unused]] usize bytes) noexcept
-  {
-#if TK_HAS_ASAN
-    return __asan_region_is_poisoned(const_cast<void*>(addr), bytes) != nullptr;
-#else
-    return false;
-#endif
-  }
 } // namespace tk

@@ -64,17 +64,17 @@ namespace
   }
 } // namespace
 
-TK_TEST_CASE("core::log", "LogLevel to_str mapping", "[core][log]")
+TK_TEST_CASE("core::log", "LogLevel to_str_ mapping", "[core][log]")
 {
   using tk::LogLevel;
-  using tk::internal::to_str;
+  using tk::internal::to_str_;
 
-  STATIC_REQUIRE(to_str(LogLevel::Trace) == "Trace");
-  STATIC_REQUIRE(to_str(LogLevel::Debug) == "Debug");
-  STATIC_REQUIRE(to_str(LogLevel::Info) == "Info");
-  STATIC_REQUIRE(to_str(LogLevel::Warning) == "Warning");
-  STATIC_REQUIRE(to_str(LogLevel::Error) == "Error");
-  STATIC_REQUIRE(to_str(LogLevel::Fatal) == "Fatal");
+  STATIC_REQUIRE(to_str_(LogLevel::Trace) == "Trace");
+  STATIC_REQUIRE(to_str_(LogLevel::Debug) == "Debug");
+  STATIC_REQUIRE(to_str_(LogLevel::Info) == "Info");
+  STATIC_REQUIRE(to_str_(LogLevel::Warning) == "Warning");
+  STATIC_REQUIRE(to_str_(LogLevel::Error) == "Error");
+  STATIC_REQUIRE(to_str_(LogLevel::Fatal) == "Fatal");
 }
 
 TK_TEST_CASE("core::log", "log level configuration and filtering", "[core][log]")

@@ -94,20 +94,20 @@ TK_TEST_CASE("core::utils", "is_aligned, align_up, and align_down compute alignm
   }
 }
 
-TK_TEST_CASE("core::utils", "to_filename extracts basename from source_location", "[core][utils]")
+TK_TEST_CASE("core::utils", "to_filename_ extracts basename from source_location", "[core][utils]")
 {
   const auto loc      = std::source_location::current();
-  const auto filename = tk::internal::to_filename(loc);
+  const auto filename = tk::internal::to_filename_(loc);
 
   REQUIRE(filename == "utils_test.cpp");
 }
 
-TK_TEST_CASE("core::utils", "format_to_buffer formats and truncates safely", "[core][utils]")
+TK_TEST_CASE("core::utils", "format_to_buffer_ formats and truncates safely", "[core][utils]")
 {
   SECTION("formats arguments into buffer")
   {
     std::array<char, 64> buf{};
-    const auto           sv = tk::internal::format_to_buffer(buf, "x={}, y={}", 10, 20);
+    const auto           sv = tk::internal::format_to_buffer_(buf, "x={}, y={}", 10, 20);
 
     REQUIRE(sv == "x=10, y=20");
     REQUIRE(sv.size() == 10);
@@ -116,7 +116,7 @@ TK_TEST_CASE("core::utils", "format_to_buffer formats and truncates safely", "[c
   SECTION("handles empty buffer without writing")
   {
     std::span<char> empty{};
-    const auto      sv = tk::internal::format_to_buffer(empty, "hello {}", 123);
+    const auto      sv = tk::internal::format_to_buffer_(empty, "hello {}", 123);
 
     REQUIRE(sv.empty());
   }
@@ -124,7 +124,7 @@ TK_TEST_CASE("core::utils", "format_to_buffer formats and truncates safely", "[c
   SECTION("truncates cleanly at buffer capacity")
   {
     std::array<char, 5> buf{};
-    const auto          sv = tk::internal::format_to_buffer(buf, "1234567890");
+    const auto          sv = tk::internal::format_to_buffer_(buf, "1234567890");
 
     REQUIRE(sv == "12345");
     REQUIRE(sv.size() == 5);
@@ -133,7 +133,7 @@ TK_TEST_CASE("core::utils", "format_to_buffer formats and truncates safely", "[c
   SECTION("copies static string via fast path")
   {
     std::array<char, 64> buf{};
-    const auto           sv = tk::internal::format_to_buffer(buf, "Static diagnostic message");
+    const auto           sv = tk::internal::format_to_buffer_(buf, "Static diagnostic message");
 
     REQUIRE(sv == "Static diagnostic message");
     REQUIRE(sv.size() == 25);
@@ -142,7 +142,7 @@ TK_TEST_CASE("core::utils", "format_to_buffer formats and truncates safely", "[c
   SECTION("handles empty format string without writing")
   {
     std::array<char, 16> buf{};
-    const auto           sv = tk::internal::format_to_buffer(buf, "");
+    const auto           sv = tk::internal::format_to_buffer_(buf, "");
 
     REQUIRE(sv.empty());
   }
@@ -150,7 +150,7 @@ TK_TEST_CASE("core::utils", "format_to_buffer formats and truncates safely", "[c
   SECTION("unescapes braces when zero arguments are passed")
   {
     std::array<char, 64> buf{};
-    const auto           sv = tk::internal::format_to_buffer(buf, "{{escaped}}");
+    const auto           sv = tk::internal::format_to_buffer_(buf, "{{escaped}}");
 
     REQUIRE(sv == "{escaped}");
     REQUIRE(sv.size() == 9);

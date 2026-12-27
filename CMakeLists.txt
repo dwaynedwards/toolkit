@@ -55,6 +55,7 @@ endfunction()
 
 file(GLOB_RECURSE TK_COMMON_SOURCES CONFIGURE_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/core/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/memory/*.cpp"
 )
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")

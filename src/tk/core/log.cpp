@@ -62,9 +62,9 @@ namespace tk
 
       std::string_view prefix_msg =
           category.empty()
-              ? format_to_buffer(buffer, "[{}] ({}, {}): ", to_str(level), to_filename(loc), loc.line())
-              : format_to_buffer(buffer, "[{}] [{}] ({}, {}): ", to_str(level), category, to_filename(loc), loc.line());
-      std::string_view log_msg = vformat_to_buffer(buffer.subspan(prefix_msg.size()), fmt_str, args);
+              ? format_to_buffer_(buffer, "[{}] ({}, {}): ", to_str_(level), to_filename_(loc), loc.line())
+              : format_to_buffer_(buffer, "[{}] [{}] ({}, {}): ", to_str_(level), category, to_filename_(loc), loc.line());
+      std::string_view log_msg = vformat_to_buffer_(buffer.subspan(prefix_msg.size()), fmt_str, args);
       usize            total   = prefix_msg.size() + log_msg.size();
       if (total < buffer.size())
       {
@@ -75,7 +75,7 @@ namespace tk
         buffer.back() = '\n';
       }
 
-      static_cast<void>(write(STDERR_FILENO, buffer.data(), total));
+      static_cast<void>(::write(STDERR_FILENO, buffer.data(), total));
     }
   } // namespace internal
 } // namespace tk
