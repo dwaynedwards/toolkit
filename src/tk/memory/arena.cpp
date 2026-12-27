@@ -82,15 +82,15 @@ namespace tk
     if (desc.reserve_size == 0)
     {
       TK_LOG_WARNING("Memory", "Arena [{}] reserve_size must be greater than 0. Setting to default [{}] bytes.",
-                     desc.name, DefaultReserveSize);
-      desc.reserve_size = DefaultReserveSize;
+                     desc.name, internal::DefaultArenaReserveSize);
+      desc.reserve_size = internal::DefaultArenaReserveSize;
     }
 
     if (desc.commit_chunk_size == 0)
     {
       TK_LOG_WARNING("Memory", "Arena [{}] commit_chunk_size must be greater than 0. Setting to default [{}] bytes.",
-                     desc.name, DefaultCommitChunkSize);
-      desc.commit_chunk_size = DefaultCommitChunkSize;
+                     desc.name, internal::DefaultArenaCommitChunkSize);
+      desc.commit_chunk_size = internal::DefaultArenaCommitChunkSize;
     }
 
     if (desc.reserve_size < desc.commit_size)

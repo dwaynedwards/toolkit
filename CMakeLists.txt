@@ -54,15 +54,16 @@ function(tk_apply_strict_warnings target_name)
 endfunction()
 
 file(GLOB_RECURSE TK_COMMON_SOURCES CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/container/*.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/core/*.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/memory/*.cpp"
 )
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
   file(GLOB_RECURSE TK_PLATFORM_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/platform/posix/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/platform/macos/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/platform/macos/*.mm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/tk/platform/posix/*.cpp"
   )
 endif ()
 

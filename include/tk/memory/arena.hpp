@@ -20,14 +20,17 @@
 
 namespace tk
 {
-  inline constexpr usize DefaultReserveSize     = MB(64);
-  inline constexpr usize DefaultCommitChunkSize = KB(64); // 4 OS pages (16 KiB each on Apple Silicon)
+  namespace internal
+  {
+    inline constexpr usize DefaultArenaReserveSize     = MB(64);
+    inline constexpr usize DefaultArenaCommitChunkSize = KB(64); // 4 OS pages (16 KiB each on Apple Silicon)}
+  } // namespace internal
 
   struct ArenaDesc
   {
-    usize            reserve_size      = DefaultReserveSize;
+    usize            reserve_size      = internal::DefaultArenaReserveSize;
     usize            commit_size       = 0;
-    usize            commit_chunk_size = DefaultCommitChunkSize;
+    usize            commit_chunk_size = internal::DefaultArenaCommitChunkSize;
     std::string_view name              = "Arena";
   };
 
@@ -188,6 +191,9 @@ namespace tk
 
   struct ArenaScratch
   {
+    Arena& arena_;
+    usize  offset_ = 0;
+
     constexpr explicit ArenaScratch(Arena& arena) noexcept : arena_(arena), offset_(arena.offset_)
     {
     }
@@ -215,22 +221,11 @@ namespace tk
     operator=(ArenaScratch&&) = delete;
 
     [[nodiscard]]
-    constexpr Arena&
-    arena() noexcept
-    {
-      return arena_;
-    }
-
-    [[nodiscard]]
     constexpr
     operator Arena&() noexcept
     {
       return arena_;
     }
-
-  private:
-    Arena& arena_;
-    usize  offset_ = 0;
   };
 
   [[nodiscard]]

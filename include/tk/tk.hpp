@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "tk/container/list.hpp"
 #include "tk/core/assert.hpp"
 #include "tk/core/defines.hpp"
 #include "tk/core/log.hpp"

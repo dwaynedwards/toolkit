@@ -62,9 +62,9 @@ TK_TEST_CASE("memory::arena", "arena_create initializes virtual reservation and 
     REQUIRE(tk::is_ptr_aligned(arena.base_, page_size));
     REQUIRE(arena.offset_ == 0);
     REQUIRE(arena.highest_offset_ == 0);
-    REQUIRE(arena.reserved_ == tk::DefaultReserveSize);
+    REQUIRE(arena.reserved_ == tk::internal::DefaultArenaReserveSize);
     REQUIRE(arena.committed_ == 0);
-    REQUIRE(arena.commit_chunk_ == tk::DefaultCommitChunkSize);
+    REQUIRE(arena.commit_chunk_ == tk::internal::DefaultArenaCommitChunkSize);
     REQUIRE(arena.owns_memory_);
 
 #if TK_STATS_ENABLED
@@ -458,19 +458,19 @@ TK_TEST_CASE("memory::arena", "arena_get_scratch resolves conflicts across neste
 
   SECTION("preserves output arena allocations while rewinding scratch arena on exit")
   {
-    tk::u32* result = nullptr;
+    tk::u32*   result      = nullptr;
     tk::Arena* scratch_ptr = nullptr;
 
     {
       tk::ArenaScratch scratch = tk::arena_get_scratch(output_arena);
-      scratch_ptr              = &scratch.arena();
+      scratch_ptr              = &scratch.arena_;
       REQUIRE(scratch_ptr != &output_arena);
-      REQUIRE(scratch.arena().offset_ == 0);
+      REQUIRE(scratch.arena_.offset_ == 0);
 
       auto* temp = tk::arena_push_array<tk::u64>(scratch, 32);
       REQUIRE(temp != nullptr);
       temp[0] = 0xCAFEBABEULL;
-      REQUIRE(scratch.arena().offset_ > 0);
+      REQUIRE(scratch.arena_.offset_ > 0);
 
       result = tk::arena_push_zeroed_array<tk::u32>(output_arena, 4);
       REQUIRE(result != nullptr);
@@ -488,7 +488,7 @@ TK_TEST_CASE("memory::arena", "arena_get_scratch resolves conflicts across neste
   SECTION("nested scratch calls pick non-conflicting thread-local scratch arena")
   {
     tk::ArenaScratch outer_scratch = tk::arena_get_scratch(output_arena);
-    REQUIRE(&outer_scratch.arena() != &output_arena);
+    REQUIRE(&outer_scratch.arena_ != &output_arena);
 
     auto* outer_prefix = tk::arena_push_zeroed_array<tk::u32>(outer_scratch, 2);
     REQUIRE(outer_prefix != nullptr);
@@ -499,14 +499,14 @@ TK_TEST_CASE("memory::arena", "arena_get_scratch resolves conflicts across neste
 
     {
       // Pass outer_scratch as the output arena; inner scratch must select the other thread-local arena
-      tk::ArenaScratch inner_scratch = tk::arena_get_scratch(outer_scratch.arena());
-      inner_scratch_ptr              = &inner_scratch.arena();
-      REQUIRE(inner_scratch_ptr != &outer_scratch.arena());
+      tk::ArenaScratch inner_scratch = tk::arena_get_scratch(outer_scratch.arena_);
+      inner_scratch_ptr              = &inner_scratch.arena_;
+      REQUIRE(inner_scratch_ptr != &outer_scratch.arena_);
       REQUIRE(inner_scratch_ptr != &output_arena);
 
       auto* inner_temp = tk::arena_push_array<tk::byte>(inner_scratch, 512);
       REQUIRE(inner_temp != nullptr);
-      REQUIRE(inner_scratch.arena().offset_ >= 512);
+      REQUIRE(inner_scratch.arena_.offset_ >= 512);
 
       // Write inner result into outer_scratch
       inner_result = tk::arena_push_zeroed_array<tk::u32>(outer_scratch, 2);
@@ -525,7 +525,7 @@ TK_TEST_CASE("memory::arena", "arena_get_scratch resolves conflicts across neste
   SECTION("moving ArenaScratch transfers ownership without double-rewinding")
   {
     tk::ArenaScratch first  = tk::arena_get_scratch(output_arena);
-    tk::Arena&       target = first.arena();
+    tk::Arena&       target = first.arena_;
 
     auto* a = tk::arena_push_array<tk::u32>(first, 8);
     REQUIRE(a != nullptr);
