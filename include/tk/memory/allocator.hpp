@@ -15,7 +15,10 @@
 
 namespace tk
 {
-  inline constexpr usize DefaultAlignment = alignof(std::max_align_t);
+  namespace internal
+  {
+    inline constexpr usize DefaultAlignment = alignof(std::max_align_t);
+  }
 
 #if TK_STATS_ENABLED
   struct AllocatorStats
@@ -52,7 +55,7 @@ namespace tk
   };
 
   inline void
-  dealloc_bytes(Allocator allocator, void* ptr, usize bytes, usize alignment = DefaultAlignment) noexcept
+  dealloc_bytes(Allocator allocator, void* ptr, usize bytes, usize alignment = internal::DefaultAlignment) noexcept
   {
     if (ptr == nullptr || bytes == 0 || allocator.dealloc == nullptr)
     {
@@ -64,7 +67,7 @@ namespace tk
 
   [[nodiscard]]
   inline void*
-  alloc_bytes(Allocator allocator, usize bytes, usize alignment = DefaultAlignment) noexcept
+  alloc_bytes(Allocator allocator, usize bytes, usize alignment = internal::DefaultAlignment) noexcept
   {
     TK_ASSERT(allocator.is_valid(), "Allocator is not initialized.");
     TK_ASSERT(is_power_of_two(alignment), "alignment must be a power of two.");
@@ -80,7 +83,7 @@ namespace tk
   [[nodiscard]]
   inline bool
   realloc_bytes(Allocator allocator, void*& ptr, usize old_bytes, usize new_bytes,
-                usize alignment = DefaultAlignment) noexcept
+                usize alignment = internal::DefaultAlignment) noexcept
   {
     TK_ASSERT(allocator.is_valid(), "Allocator is not initialized.");
     TK_ASSERT(is_power_of_two(alignment), "alignment must be a power of two.");

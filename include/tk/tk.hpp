@@ -12,3 +12,4 @@
 #include "tk/core/utils.hpp"
 #include "tk/memory/allocator.hpp"
 #include "tk/memory/arena.hpp"
+#include "tk/memory/pool.hpp"

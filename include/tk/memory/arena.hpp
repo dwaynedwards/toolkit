@@ -23,7 +23,7 @@ namespace tk
   namespace internal
   {
     inline constexpr usize DefaultArenaReserveSize     = MB(64);
-    inline constexpr usize DefaultArenaCommitChunkSize = KB(64); // 4 OS pages (16 KiB each on Apple Silicon)}
+    inline constexpr usize DefaultArenaCommitChunkSize = KB(64); // 4 OS pages (16 KiB each on Apple Silicon)
   } // namespace internal
 
   struct ArenaDesc
@@ -72,7 +72,7 @@ namespace tk
   [[nodiscard]]
   bool
   arena_realloc(Arena& arena, void*& ptr, usize old_bytes, usize new_bytes,
-                usize alignment = DefaultAlignment) noexcept;
+                usize alignment = internal::DefaultAlignment) noexcept;
 
   namespace internal
   {
@@ -83,7 +83,7 @@ namespace tk
 
   [[nodiscard]]
   inline void*
-  arena_push(Arena& arena, usize bytes, usize alignment = DefaultAlignment) noexcept
+  arena_push(Arena& arena, usize bytes, usize alignment = internal::DefaultAlignment) noexcept
   {
     TK_ASSERT(arena.base_ != nullptr, "arena.base_ must have memory allocated.");
     TK_ASSERT(is_power_of_two(alignment), "alignment must be a power of two.");
@@ -147,7 +147,7 @@ namespace tk
 
   [[nodiscard]]
   inline void*
-  arena_push_zeroed(Arena& arena, usize bytes, usize alignment = DefaultAlignment) noexcept
+  arena_push_zeroed(Arena& arena, usize bytes, usize alignment = internal::DefaultAlignment) noexcept
   {
     const usize prev_highest_offset = arena.highest_offset_;
     void*       ptr                 = arena_push(arena, bytes, alignment);

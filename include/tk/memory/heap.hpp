@@ -32,13 +32,14 @@ namespace tk
 
   [[nodiscard]]
   void*
-  heap_alloc([[maybe_unused]] Heap& heap, usize bytes, usize alignment = DefaultAlignment) noexcept;
+  heap_alloc([[maybe_unused]] Heap& heap, usize bytes, usize alignment = internal::DefaultAlignment) noexcept;
 
   [[nodiscard]]
   bool
   heap_realloc([[maybe_unused]] Heap& heap, void*& ptr, usize old_bytes, usize new_bytes,
-               usize alignment = DefaultAlignment) noexcept;
+               usize alignment = internal::DefaultAlignment) noexcept;
 
   void
-  heap_dealloc([[maybe_unused]] Heap& heap, void* ptr, usize bytes, usize alignment = DefaultAlignment) noexcept;
+  heap_dealloc([[maybe_unused]] Heap& heap, void* ptr, usize bytes,
+               usize alignment = internal::DefaultAlignment) noexcept;
 } // namespace tk
