@@ -32,7 +32,7 @@ namespace tk
 
   using AllocFn      = void*(void* context, usize bytes, usize alignment) noexcept;
   using ReallocFn    = bool(void* context, void*& ptr, usize old_bytes, usize new_bytes, usize alignment) noexcept;
-  using DeallocFn    = void(void* context, void* ptr, usize bytes) noexcept;
+  using DeallocFn    = void(void* context, void* ptr, usize bytes, usize alignment) noexcept;
   using AllocResetFn = void(void* context, usize offset) noexcept;
 
   struct Allocator
@@ -52,14 +52,14 @@ namespace tk
   };
 
   inline void
-  dealloc_bytes(Allocator allocator, void* ptr, usize bytes) noexcept
+  dealloc_bytes(Allocator allocator, void* ptr, usize bytes, usize alignment = DefaultAlignment) noexcept
   {
-    if (ptr == nullptr || allocator.dealloc == nullptr)
+    if (ptr == nullptr || bytes == 0 || allocator.dealloc == nullptr)
     {
       return;
     }
 
-    allocator.dealloc(allocator.context, ptr, bytes);
+    allocator.dealloc(allocator.context, ptr, bytes, alignment);
   }
 
   [[nodiscard]]
@@ -88,7 +88,7 @@ namespace tk
 
     if (new_bytes == 0)
     {
-      dealloc_bytes(allocator, ptr, old_bytes);
+      dealloc_bytes(allocator, ptr, old_bytes, alignment);
       ptr = nullptr;
       return true;
     }
@@ -116,7 +116,7 @@ namespace tk
     }
 
     std::memcpy(new_ptr, ptr, std::min(old_bytes, new_bytes));
-    dealloc_bytes(allocator, ptr, old_bytes);
+    dealloc_bytes(allocator, ptr, old_bytes, alignment);
     ptr = new_ptr;
     return true;
   }

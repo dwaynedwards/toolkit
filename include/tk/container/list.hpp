@@ -173,7 +173,7 @@ namespace tk
   inline void
   list_destroy(List<T>& list) noexcept
   {
-    dealloc_bytes(list.allocator_, list.items_, list.cap_ * sizeof(T));
+    dealloc_bytes(list.allocator_, list.items_, list.cap_ * sizeof(T), alignof(T));
     list = {};
   }
 

@@ -14,22 +14,24 @@ namespace tk
 {
   namespace
   {
+    [[nodiscard]]
     void*
-    arena_alloc_callback(void* context, usize bytes, usize alignment) noexcept
+    arena_alloc_callback_(void* context, usize bytes, usize alignment) noexcept
     {
       TK_ASSERT(context != nullptr, "Arena context cannot be null.");
       return arena_push(*static_cast<Arena*>(context), bytes, alignment);
     }
 
+    [[nodiscard]]
     bool
-    arena_realloc_callback(void* context, void*& ptr, usize old_bytes, usize new_bytes, usize alignment) noexcept
+    arena_realloc_callback_(void* context, void*& ptr, usize old_bytes, usize new_bytes, usize alignment) noexcept
     {
       TK_ASSERT(context != nullptr, "Arena context cannot be null.");
       return arena_realloc(*static_cast<Arena*>(context), ptr, old_bytes, new_bytes, alignment);
     }
 
     void
-    arena_reset_callback(void* context, usize offset) noexcept
+    arena_reset_callback_(void* context, usize offset) noexcept
     {
       TK_ASSERT(context != nullptr, "Arena context cannot be null.");
       arena_pop_to(*static_cast<Arena*>(context), offset);
@@ -68,10 +70,10 @@ namespace tk
   {
     return Allocator{
         .context = &arena,
-        .alloc   = &arena_alloc_callback,
-        .realloc = &arena_realloc_callback,
+        .alloc   = &arena_alloc_callback_,
+        .realloc = &arena_realloc_callback_,
         .dealloc = nullptr,
-        .reset   = &arena_reset_callback,
+        .reset   = &arena_reset_callback_,
     };
   }
 
